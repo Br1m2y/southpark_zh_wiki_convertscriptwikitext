@@ -1,0 +1,779 @@
+{
+  "version": 1,
+  "note": "常驻角色表。en=角色列表上的正式英文名，zh=中文译名，alias=剧本里常见的简称/旧名/别名。extra 是本集或后续新增的角色。",
+  "resident": [
+    {
+      "en": "Stan Marsh",
+      "zh": "斯坦",
+      "alias": [
+        "Stan"
+      ]
+    },
+    {
+      "en": "Kyle Broflovski",
+      "zh": "凯尔",
+      "alias": [
+        "Kyle"
+      ]
+    },
+    {
+      "en": "Eric Cartman",
+      "zh": "卡特曼",
+      "alias": [
+        "Cartman"
+      ]
+    },
+    {
+      "en": "Kenny McCormick",
+      "zh": "肯尼",
+      "alias": [
+        "Kenny"
+      ]
+    },
+    {
+      "en": "Butters Stotch",
+      "zh": "巴特斯",
+      "alias": [
+        "Butters"
+      ]
+    },
+    {
+      "en": "Clyde Donovan",
+      "zh": "克莱德",
+      "alias": [
+        "Clyde"
+      ]
+    },
+    {
+      "en": "Craig Tucker",
+      "zh": "克雷格",
+      "alias": [
+        "Craig"
+      ]
+    },
+    {
+      "en": "Tweek Tweak",
+      "zh": "特维克",
+      "alias": [
+        "Tweek"
+      ]
+    },
+    {
+      "en": "Jimmy Valmer",
+      "zh": "吉米",
+      "alias": [
+        "Jimmy"
+      ]
+    },
+    {
+      "en": "Timmy Burch",
+      "zh": "提米",
+      "alias": [
+        "Timmy"
+      ]
+    },
+    {
+      "en": "Tolkien Black",
+      "zh": "托肯",
+      "alias": [
+        "Tolkien",
+        "Token Black",
+        "Token"
+      ]
+    },
+    {
+      "en": "Scott Malkinson",
+      "zh": "斯科特",
+      "alias": [
+        "Scott"
+      ]
+    },
+    {
+      "en": "Heidi Turner",
+      "zh": "海蒂",
+      "alias": [
+        "Heidi"
+      ]
+    },
+    {
+      "en": "Wendy Testaburger",
+      "zh": "温蒂",
+      "alias": [
+        "Wendy"
+      ]
+    },
+    {
+      "en": "Bebe Stevens",
+      "zh": "贝蓓",
+      "alias": [
+        "Bebe"
+      ]
+    },
+    {
+      "en": "Red McArthur",
+      "zh": "瑞德",
+      "alias": [
+        "Red"
+      ]
+    },
+    {
+      "en": "The New Kid",
+      "zh": "新来的",
+      "alias": [
+        "New Kid",
+        "Douchebag"
+      ]
+    },
+    {
+      "en": "Pip Pirrup",
+      "zh": "皮普",
+      "alias": [
+        "Pip"
+      ]
+    },
+    {
+      "en": "Ike Broflovski",
+      "zh": "艾克",
+      "alias": [
+        "Ike"
+      ]
+    },
+    {
+      "en": "Goth Kids",
+      "zh": "哥特帮",
+      "alias": [
+        "Goth Kid"
+      ]
+    },
+    {
+      "en": "Annie Knitts",
+      "zh": "安妮",
+      "alias": [
+        "Annie"
+      ]
+    },
+    {
+      "en": "Nichole Daniels",
+      "zh": "妮",
+      "alias": [
+        "Nichole"
+      ]
+    },
+    {
+      "en": "Sally Darson",
+      "zh": "莎莉",
+      "alias": [
+        "Sally"
+      ]
+    },
+    {
+      "en": "Millie Larsen",
+      "zh": "米莉",
+      "alias": [
+        "Millie"
+      ]
+    },
+    {
+      "en": "Annie Polk",
+      "zh": "安妮",
+      "alias": []
+    },
+    {
+      "en": "Nelly",
+      "zh": "内莉",
+      "alias": []
+    },
+    {
+      "en": "Charlotte",
+      "zh": "夏洛特",
+      "alias": []
+    },
+    {
+      "en": "Bradley Biggle",
+      "zh": "布拉德利",
+      "alias": [
+        "Bradley"
+      ]
+    },
+    {
+      "en": "Jason White",
+      "zh": "杰森",
+      "alias": [
+        "Jason"
+      ]
+    },
+    {
+      "en": "DogPoo Petuski",
+      "zh": "狗屎",
+      "alias": [
+        "DogPoo"
+      ]
+    },
+    {
+      "en": "Kevin Stoley",
+      "zh": "凯文",
+      "alias": [
+        "Kevin"
+      ]
+    },
+    {
+      "en": "Francis",
+      "zh": "弗朗西斯",
+      "alias": []
+    },
+    {
+      "en": "Lola",
+      "zh": "洛拉",
+      "alias": []
+    },
+    {
+      "en": "Firkle",
+      "zh": "弗克尔",
+      "alias": []
+    },
+    {
+      "en": "Pete",
+      "zh": "皮特",
+      "alias": []
+    },
+    {
+      "en": "Michael",
+      "zh": "迈克尔",
+      "alias": []
+    },
+    {
+      "en": "Henrietta",
+      "zh": "亨丽埃塔",
+      "alias": []
+    },
+    {
+      "en": "Randy Marsh",
+      "zh": "兰迪",
+      "alias": [
+        "Randy"
+      ]
+    },
+    {
+      "en": "Sharon Marsh",
+      "zh": "莎伦",
+      "alias": [
+        "Sharon"
+      ]
+    },
+    {
+      "en": "Sheila Broflovski",
+      "zh": "希拉",
+      "alias": [
+        "Sheila"
+      ]
+    },
+    {
+      "en": "Gerald Broflovski",
+      "zh": "杰拉德",
+      "alias": [
+        "Gerald"
+      ]
+    },
+    {
+      "en": "Marvin Marsh",
+      "zh": "马文",
+      "alias": [
+        "Grandpa Marsh",
+        "Grandpa"
+      ]
+    },
+    {
+      "en": "Liane Cartman",
+      "zh": "丽安",
+      "alias": [
+        "Liane"
+      ]
+    },
+    {
+      "en": "Herbert Garrison",
+      "zh": "赫伯特",
+      "alias": [
+        "Mr. Garrison",
+        "Garrison",
+        "Ms. Garrison",
+        "Janet Garrison"
+      ]
+    },
+    {
+      "en": "Mr. Mackey",
+      "zh": "麦奇老师",
+      "alias": [
+        "Mackey"
+      ]
+    },
+    {
+      "en": "Principal Victoria",
+      "zh": "维多利亚校长",
+      "alias": [
+        "Victoria"
+      ]
+    },
+    {
+      "en": "Chef",
+      "zh": "大厨",
+      "alias": [
+        "Chef Jerome McElroy"
+      ]
+    },
+    {
+      "en": "PC Principal",
+      "zh": "政确校长",
+      "alias": [
+        "PC Principal Vindaloop"
+      ]
+    },
+    {
+      "en": "Vice Principal Strong Woman",
+      "zh": "女强人副校长",
+      "alias": [
+        "Strong Woman"
+      ]
+    },
+    {
+      "en": "Mayor McDaniels",
+      "zh": "麦克丹尼尔斯市长",
+      "alias": [
+        "McDaniels"
+      ]
+    },
+    {
+      "en": "Dr. Alphonse Mephesto",
+      "zh": "莫费斯托博士",
+      "alias": [
+        "Dr. Mephesto",
+        "Mephesto"
+      ]
+    },
+    {
+      "en": "Harris Yates",
+      "zh": "哈里斯·叶茨",
+      "alias": [
+        "Mr. Yates",
+        "Yates"
+      ]
+    },
+    {
+      "en": "Officer Barbrady",
+      "zh": "巴布雷迪警官",
+      "alias": [
+        "Barbrady"
+      ]
+    },
+    {
+      "en": "Tuong Lu Kim",
+      "zh": "唐陆金",
+      "alias": [
+        "Lu Kim",
+        "City Wok Guy"
+      ]
+    },
+    {
+      "en": "Father Maxi",
+      "zh": "马克西神父",
+      "alias": [
+        "Maxi"
+      ]
+    },
+    {
+      "en": "Jimbo Kern",
+      "zh": "金博",
+      "alias": [
+        "Jimbo"
+      ]
+    },
+    {
+      "en": "Ned Gerblanski",
+      "zh": "内德",
+      "alias": [
+        "Ned"
+      ]
+    },
+    {
+      "en": "Stuart McCormick",
+      "zh": "斯图尔特",
+      "alias": []
+    },
+    {
+      "en": "Carol McCormick",
+      "zh": "卡萝尔",
+      "alias": [
+        "Mrs. McCormick"
+      ]
+    },
+    {
+      "en": "Stephen Stotch",
+      "zh": "史蒂芬",
+      "alias": [
+        "Mr. Stotch"
+      ]
+    },
+    {
+      "en": "Linda Stotch",
+      "zh": "琳达",
+      "alias": [
+        "Mrs. Stotch"
+      ]
+    },
+    {
+      "en": "Big Gay Al",
+      "zh": "大基佬阿尔",
+      "alias": []
+    },
+    {
+      "en": "Mr. Slave",
+      "zh": "奴隶先生",
+      "alias": [
+        "Slave"
+      ]
+    },
+    {
+      "en": "Towelie",
+      "zh": "毛巾巾",
+      "alias": []
+    },
+    {
+      "en": "Mr. Hankey",
+      "zh": "汉基先生",
+      "alias": [
+        "Hankey"
+      ]
+    },
+    {
+      "en": "Jesus",
+      "zh": "耶稣",
+      "alias": [
+        "Jesus Christ"
+      ]
+    },
+    {
+      "en": "Santa Claus",
+      "zh": "圣诞老人",
+      "alias": [
+        "Santa"
+      ]
+    },
+    {
+      "en": "Satan",
+      "zh": "撒旦",
+      "alias": []
+    },
+    {
+      "en": "Terrance And Phillip",
+      "zh": "特伦斯和菲利普",
+      "alias": [
+        "Terrance",
+        "Phillip"
+      ]
+    },
+    {
+      "en": "Saddam Hussein",
+      "zh": "萨达姆·侯赛因",
+      "alias": [
+        "Saddam"
+      ]
+    },
+    {
+      "en": "Scott Tenorman",
+      "zh": "斯科特·坦诺曼",
+      "alias": []
+    },
+    {
+      "en": "Chris",
+      "zh": "克里斯",
+      "alias": []
+    },
+    {
+      "en": "Bebe's Mom",
+      "zh": "贝蓓的妈妈",
+      "alias": []
+    },
+    {
+      "en": "Narrator",
+      "zh": "旁白",
+      "alias": [
+        "Narration",
+        "Voiceover",
+        "Voice-Over"
+      ],
+      "role": true
+    },
+    {
+      "en": "Announcer",
+      "zh": "播音员",
+      "alias": [
+        "Radio Announcer",
+        "PA Announcer"
+      ],
+      "role": true
+    },
+    {
+      "en": "Everyone",
+      "zh": "所有人",
+      "alias": [
+        "All",
+        "Everybody",
+        "Crowd",
+        "Kids",
+        "The Boys",
+        "Boys"
+      ],
+      "role": true
+    },
+    {
+      "en": "Students",
+      "zh": "学生们",
+      "alias": [
+        "Student",
+        "Classmates",
+        "Class"
+      ],
+      "role": true
+    },
+    {
+      "en": "Customer",
+      "zh": "顾客",
+      "alias": [
+        "Diner"
+      ],
+      "role": true
+    },
+    {
+      "en": "Customers",
+      "zh": "顾客们",
+      "alias": [
+        "Patrons",
+        "Guests",
+        "Diners"
+      ],
+      "role": true
+    },
+    {
+      "en": "Audience",
+      "zh": "观众",
+      "alias": [
+        "Spectators"
+      ],
+      "role": true
+    },
+    {
+      "en": "Waiter",
+      "zh": "服务员",
+      "alias": [
+        "Waitress",
+        "Server",
+        "Servers",
+        "Waiters",
+        "Busboy"
+      ],
+      "role": true
+    },
+    {
+      "en": "Cashier",
+      "zh": "收银员",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Teacher",
+      "zh": "老师",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Coach",
+      "zh": "教练",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Doctor",
+      "zh": "医生",
+      "alias": [
+        "Dr.",
+        "Nurse"
+      ],
+      "role": true
+    },
+    {
+      "en": "Police Officer",
+      "zh": "警察",
+      "alias": [
+        "Officer",
+        "Cop",
+        "Cops",
+        "Police"
+      ],
+      "role": true
+    },
+    {
+      "en": "Soldier",
+      "zh": "士兵",
+      "alias": [
+        "Soldiers",
+        "Trooper"
+      ],
+      "role": true
+    },
+    {
+      "en": "Guard",
+      "zh": "警卫",
+      "alias": [
+        "Security Guard",
+        "Bouncer"
+      ],
+      "role": true
+    },
+    {
+      "en": "Reporter",
+      "zh": "记者",
+      "alias": [
+        "Reporters",
+        "Journalist"
+      ],
+      "role": true
+    },
+    {
+      "en": "Host",
+      "zh": "主持人",
+      "alias": [
+        "TV Host",
+        "Talk Show Host"
+      ],
+      "role": true
+    },
+    {
+      "en": "Judge",
+      "zh": "法官",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Lawyer",
+      "zh": "律师",
+      "alias": [
+        "Attorney"
+      ],
+      "role": true
+    },
+    {
+      "en": "Interviewer",
+      "zh": "采访者",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Singer",
+      "zh": "歌手",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Man",
+      "zh": "男人",
+      "alias": [
+        "Guy",
+        "Passerby",
+        "Bystander"
+      ],
+      "role": true
+    },
+    {
+      "en": "Woman",
+      "zh": "女人",
+      "alias": [
+        "Lady"
+      ],
+      "role": true
+    },
+    {
+      "en": "Boy",
+      "zh": "男孩",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Girl",
+      "zh": "女孩",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Doctor's Receptionist",
+      "zh": "医生前台",
+      "alias": [],
+      "role": true
+    },
+    {
+      "en": "Cafeteria Server",
+      "zh": "打饭大妈",
+      "alias": []
+    },
+    {
+      "en": "Ruth's Chris Steak House Cowboy",
+      "zh": "茹斯葵牛排馆牛仔",
+      "alias": []
+    },
+    {
+      "en": "Tolkien",
+      "zh": "托尔金",
+      "alias": []
+    },
+    {
+      "en": "Bill Denkins",
+      "zh": "比尔·德金斯",
+      "alias": []
+    },
+    {
+      "en": "Ruth Chris",
+      "zh": "露丝·克里斯",
+      "alias": []
+    },
+    {
+      "en": "Florida CEO's Wife",
+      "zh": "佛罗里达CEO妻子",
+      "alias": []
+    }
+  ],
+  "extra": [
+    {
+      "en": "Rancher",
+      "zh": "牧场主",
+      "alias": []
+    },
+    {
+      "en": "Senate Candidate",
+      "zh": "参议员候选人",
+      "alias": []
+    },
+    {
+      "en": "Florida CEO",
+      "zh": "佛罗里达CEO",
+      "alias": []
+    },
+    {
+      "en": "Texas Roadhouse Cowboy",
+      "zh": "德州牛排馆牛仔",
+      "alias": []
+    },
+    {
+      "en": "Mike",
+      "zh": "麦克",
+      "alias": []
+    },
+    {
+      "en": "Larry",
+      "zh": "拉里",
+      "alias": []
+    },
+    {
+      "en": "GTAVI Character",
+      "zh": "《GTA6》角色",
+      "alias": []
+    }
+  ]
+}
