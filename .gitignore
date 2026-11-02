@@ -1,18 +1,21 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 
-# Other files and folders
-.settings/
+# 剧集素材（版权 + 体积）：只保留 examples/ 里的自造样例
+*.ass
+*.ssa
+[0-9][0-9][0-9][0-9]/
+*[0-9][0-9][0-9][0-9]chs.txt
+*.zh.txt
+*.zh.txt.report.md
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# 项目工具数据
+.workbuddy/
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
