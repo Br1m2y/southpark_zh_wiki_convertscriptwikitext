@@ -19,3 +19,7 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+#构建文件
+build/
+dist/
