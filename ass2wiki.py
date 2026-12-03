@@ -57,15 +57,28 @@ ass2wiki.py —— 从「双语译文 + 英文维基剧本」生成中文剧本 
      补进 extra 后下次自动生效；
    * --speaker zh（默认）换中文名，keep 保持原样，en 换成正式英文名。
 
+6. 舞台文本编辑（界面「舞台文本」页）
+   * 把剧本里的 {{ScriptScene|…}} 与对白正文中的 [舞台提示] 全部列出来，
+     一共多少条、在哪一行、属于谁，一眼能看全；
+   * 选中即改，改完点「写入文件」直接回写剧本源码，不用去维基编辑器；
+   * 写入时按原编码（BOM）与换行风格落盘，第一次覆盖前留一份 .bak；
+   * 回写只动被改的那几段，其余字节不变；含 = 或 | 的文本会自动转义，
+     {{ScriptScene|1=…}} / &#124; / &#61; 这些写法不会破坏模板参数。
+
 未命中的行一律保留英文原样，并在报告里列出「维基英文 / 字幕英文 / 新译文」，
 方便人工补译——工具不会为了凑数去猜讲述人。
 
 用法
 ----
-双击 ass2wiki.py（或 `python ass2wiki.py` 不带参数）打开图形界面，
-所有功能都在界面上：选文件、调参数、编辑角色表、转换、看报告。
+双击 ass2wiki.py（或 `python ass2wiki.py` 不带参数）打开图形界面，四页：
+转换 / 角色表 / 舞台文本 / 结果。
 双击时那个黑色提示符窗口会在界面显示出来之后自动隐藏（从终端里运行则不动）。
-窗口图标取脚本同目录的 ass2wiki.ico / ass2wiki.png，想换图标直接替换文件。
+窗口图标取包内或同目录的 ass2wiki.ico / ass2wiki.png。
+
+打包成 exe（Windows）：
+    build_exe.bat          # 或 pyinstaller --noconfirm --clean ass2wiki.spec
+产出 dist\\ass2wiki.exe，把 character_roster.json 放在 exe 同一目录即可
+（角色表始终外置，程序改的就是磁盘上那份；图标已打进 exe）。
 
 命令行仍然可用：
 
@@ -74,6 +87,7 @@ ass2wiki.py —— 从「双语译文 + 英文维基剧本」生成中文剧本 
     python ass2wiki.py --ass sp2701.ass --wiki 2701.txt --check   # 只体检不写文件
     python ass2wiki.py --batch ./Script --out-dir ./out           # 批量配对
     python ass2wiki.py --text a.txt --wiki a.txt --dump-units     # 看句对清洗结果
+    python ass2wiki.py --wiki a.txt --dump-stage                  # 列出全部舞台文本
 
     --strict        只接受精确匹配（不做相似度兜底，最保守）
     --threshold     相似度兜底阈值，默认 0.75
@@ -99,6 +113,7 @@ import json
 import os
 import queue
 import re
+import shutil
 import sys
 import threading
 import traceback
@@ -279,6 +294,39 @@ def strip_lyric_marks(s: str) -> str:
     s = re.sub(r"^[♪♫]+\s*", "", s)
     s = re.sub(r"\s*[♪♫]+$", "", s)
     return s.strip()
+
+
+# ---- 路径：源码运行与 PyInstaller 打包后都要能用 -------------------------
+
+def is_frozen() -> bool:
+    """是否运行在 PyInstaller 打出来的 exe 里。"""
+    return bool(getattr(sys, "frozen", False))
+
+
+def app_dir() -> str:
+    """程序目录：打包后是 exe 所在目录，源码运行时是脚本所在目录。
+
+    角色表这类「用户要能改」的文件一律以这里为基准，不能用 __file__：
+    打包后 __file__ 指向临时解包目录，重启就没了，改了也存不住。
+    """
+    if is_frozen():
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def bundle_dir() -> str:
+    """只读随包资源目录：打包后是 _MEIPASS，源码运行时与 app_dir 相同。"""
+    return getattr(sys, "_MEIPASS", "") or app_dir()
+
+
+def find_asset(name: str) -> str:
+    """按顺序找随包资源（图标之类）：_MEIPASS -> 程序目录 -> 上一级 -> 当前目录。"""
+    base = app_dir()
+    for folder in (bundle_dir(), base, os.path.dirname(base), os.getcwd()):
+        p = os.path.join(folder, name)
+        if os.path.isfile(p):
+            return p
+    return ""
 
 
 # --------------------------------------------------------------------------
@@ -495,11 +543,12 @@ RE_SPEAKER_JOIN = re.compile(r"\s+and\s+|\s*&\s*|\s*\+\s*", re.I)
 
 
 def default_roster_path(base_dir: str = "") -> str:
-    """角色表位置：脚本同目录；找不到就往上找一级，再找当前目录。
+    """角色表位置：程序目录；找不到就往上找一级，再找当前目录。
 
-    这样把脚本拷进单集文件夹里单独跑，也还能用到上一级的角色表。
+    这样把脚本（或 exe）拷进单集文件夹里单独跑，也还能用到上一级的角色表。
+    打包成 exe 后这里指向 exe 所在目录，所以角色表始终是外置、可改的。
     """
-    base = base_dir or os.path.dirname(os.path.abspath(__file__))
+    base = base_dir or app_dir()
     p = os.path.join(base, ROSTER_FILENAME)
     if os.path.isfile(p):
         return p
@@ -1761,7 +1810,179 @@ def run_batch(folder: str, out_dir: str, opt: Options, check: bool) -> int:
 
 
 # --------------------------------------------------------------------------
-# 5. 图形界面（tkinter，标准库自带，双击即可运行）
+# 5. 舞台文本：ScriptScene 场景说明 + ScriptDialog 里的 [舞台提示]
+# --------------------------------------------------------------------------
+
+RE_SCENE = re.compile(r"\{\{\s*ScriptScene\s*\|", re.I)
+
+
+@dataclass
+class StageText:
+    """一条可编辑的舞台文本。
+
+    kind="scene"  取自 {{ScriptScene|…}}，start/end 覆盖整个参数体
+                  （含可能存在的 1=），改的是整段。
+    kind="dialog" 取自对白正文里的 [xxx]，start/end 只覆盖方括号内部，
+                  外面的 ''…'' 原样保留。
+    """
+    kind: str
+    start: int
+    end: int
+    text: str
+    orig: str = ""
+    line: int = 0
+    speaker: str = ""
+
+    @property
+    def changed(self) -> bool:
+        return self.text != self.orig
+
+
+def decode_stage(raw: str, kind: str) -> str:
+    """把源码里的写法还原成人能读的文本。"""
+    s = raw
+    if kind == "scene":
+        s = s.strip()
+        if s.startswith("1="):          # {{ScriptScene|1=含=号的文本}}
+            s = s[2:]
+    return (s.replace("{{!}}", "|")
+             .replace("&#124;", "|")
+             .replace("&#61;", "="))
+
+
+def encode_stage(text: str, kind: str) -> str:
+    """把编辑后的文本写回模板参数，避开参数分隔符。
+
+    场景是第 1 个参数，含 = 时用 1= 显式命名即可；
+    对白正文是第 2 个参数，没法加 1=，只能用实体躲开 =。
+    """
+    s = text.replace("\r\n", "\n").strip()
+    s = s.replace("|", "&#124;")
+    if kind == "scene":
+        return ("1=" + s) if "=" in s else s
+    return s.replace("=", "&#61;")
+
+
+def _scan_brackets(text: str, lo: int, hi: int):
+    """在 [lo,hi) 里逐个吐出 (内文起点, 内文终点, 内文)，跳过 [[维基链接]]。"""
+    i = lo
+    while i < hi:
+        if text[i] != "[":
+            i += 1
+            continue
+        if text.startswith("[[", i):                  # [[页面|别名]]，不是舞台提示
+            j = text.find("]]", i + 2, hi)
+            i = j + 2 if j >= 0 else i + 2
+            continue
+        j = text.find("]", i + 1, hi)
+        if j < 0:
+            return
+        inner = text[i + 1:j]
+        if inner and "\n" not in inner and len(inner) <= 200 and not inner.startswith("["):
+            yield i + 1, j, inner
+        i = j + 1
+
+
+def _split_top_param(raw: str) -> Tuple[str, str]:
+    """在顶层 | 处切开，返回 (第一个参数, 剩下的部分)。
+
+    {{!}} 这类转义竖线在 {{ }} 里，depth > 0，不会被误切；
+    {{ScriptScene|正文|1}} 的第二参数（深色标题）就是这样保住的。
+    """
+    depth = 0
+    i = 0
+    while i < len(raw):
+        if raw.startswith("{{", i):
+            depth += 1
+            i += 2
+            continue
+        if raw.startswith("}}", i):
+            depth -= 1
+            i += 2
+            continue
+        if raw[i] == "|" and depth == 0:
+            return raw[:i], raw[i:]
+        i += 1
+    return raw, ""
+
+
+def find_stage_texts(text: str) -> List[StageText]:
+    """列出全部舞台文本：先场景，再对白里的 [舞台提示]，按出现位置排序。"""
+    items: List[StageText] = []
+
+    def line_of(pos: int) -> int:
+        return text.count("\n", 0, pos) + 1
+
+    pos = 0
+    while True:
+        m = RE_SCENE.search(text, pos)
+        if not m:
+            break
+        end = scan_template(text, m.start())          # 指向 }} 之后
+        body_end = max(end - 2, m.end())
+        head, _tail = _split_top_param(text[m.end():body_end])
+        # 只把第一个参数划进可编辑区间；{{ScriptScene|正文|1}} 的 "|1"
+        # 留在原地不动，替换时也不会被碰到。
+        items.append(StageText("scene", m.end(), m.end() + len(head),
+                               decode_stage(head, "scene"), line=line_of(m.start())))
+        pos = end
+
+    for d in find_dialogs(text):
+        for s, e, inner in _scan_brackets(text, d.start, d.end):
+            items.append(StageText("dialog", s, e, decode_stage(inner, "dialog"),
+                                   line=line_of(s), speaker=d.speaker))
+
+    items.sort(key=lambda it: it.start)
+    for it in items:
+        it.orig = it.text
+    return items
+
+
+def apply_stage_edits(text: str, items: Sequence[StageText]) -> str:
+    """把改过的条目写回原文。倒序替换，前面的偏移不受影响。"""
+    for it in sorted(items, key=lambda x: x.start, reverse=True):
+        if not it.changed:
+            continue
+        text = text[:it.start] + encode_stage(it.text, it.kind) + text[it.end:]
+    return text
+
+
+def save_stage_texts(src: str, items: Sequence[StageText], target: str = "",
+                     backup: bool = True) -> str:
+    """把改动写回文件。返回写出的新全文；没有任何改动时返回空串。
+
+    第一次覆盖前会在旁边留一份 <文件名>.bak（已存在就不动它，
+    保证 .bak 永远是「第一次改之前」的样子）。
+    """
+    text, bom = read_text(src)
+    new = apply_stage_edits(text, items)
+    dst = target or src
+    same = os.path.abspath(dst) == os.path.abspath(src)
+    if same and new == text:
+        return ""
+    if backup and same:
+        bak = src + ".bak"
+        if not os.path.exists(bak):
+            try:
+                shutil.copy2(src, bak)
+            except OSError:
+                pass
+    with open(dst, "w", encoding="utf-8-sig" if bom else "utf-8", newline="") as f:
+        f.write(new)
+    return new
+
+
+def dump_stage_texts(items: Sequence[StageText]) -> str:
+    """终端预览用：一条一行，标出类型、行号、讲述人。"""
+    out: List[str] = []
+    for i, it in enumerate(items, 1):
+        head = "场景" if it.kind == "scene" else ("对白·%s" % it.speaker)
+        out.append("%3d  L%-4d %-14s %s" % (i, it.line, head, it.text.replace("\n", "\\n")))
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------
+# 6. 图形界面（tkinter，标准库自带，双击即可运行）
 # --------------------------------------------------------------------------
 
 def open_path(path: str) -> None:
@@ -1782,8 +2003,9 @@ def open_path(path: str) -> None:
 def hide_own_console() -> bool:
     """把双击启动时自动弹出的黑色提示符窗口藏起来，返回是否真的藏了。
 
-    只在「这个控制台里挂着的全是 python 进程」时才动手：
+    只在「这个控制台里挂着的全是自己」时才动手：
     * 双击 .py：控制台是专门给 python 开的 → 藏；
+    * 双击 exe：控制台里只有 ass2wiki.exe 自己 → 藏；
     * 在 cmd / PowerShell / Git Bash 里手敲命令：控制台里还挂着那个 shell，
       藏了会连终端一起消失 → 不动。
 
@@ -1809,6 +2031,7 @@ def hide_own_console() -> bool:
             return False
 
         QUERY_LIMITED = 0x1000
+        own = os.path.basename(sys.executable).lower()
         for i in range(min(n, 32)):
             h = k32.OpenProcess(QUERY_LIMITED, False, buf[i])
             if not h:
@@ -1821,7 +2044,8 @@ def hide_own_console() -> bool:
                 exe = os.path.basename(path.value).lower()
             finally:
                 k32.CloseHandle(h)
-            if not (exe.startswith("python") or exe in ("py.exe", "pyw.exe", "py")):
+            if not (exe.startswith("python") or exe in ("py.exe", "pyw.exe", "py")
+                    or exe == own):     # 打包成 exe 后自己就是 ass2wiki.exe
                 return False                # 还挂着命令行，别动人家的终端
 
         u32.ShowWindow(hwnd, 0)             # SW_HIDE
@@ -1833,21 +2057,9 @@ def hide_own_console() -> bool:
 def set_window_icon(root, tk) -> None:
     """给窗口和任务栏换上 ass2wiki.ico（没有就退回 png，再没有就算了）。
 
-    图标放在脚本同目录（脚本被拷进单集文件夹时，会去上一级找）：
-    ass2wiki.ico 给 Windows 的标题栏/任务栏用，ass2wiki.png 给其他平台用。
-    想换图标，直接替换这两个文件即可，代码不用动。
+    图标是随包资源：打包后从 _MEIPASS 取，源码运行时从脚本目录取
+    （脚本被拷进单集文件夹时，会去上一级找）。想换图标直接替换文件即可。
     """
-    base = os.path.dirname(os.path.abspath(__file__))
-    folders = [base, os.path.dirname(base), os.getcwd()]
-
-    def find(name: str) -> str:
-        for folder in folders:
-            p = os.path.join(folder, name)
-            if os.path.isfile(p):
-                return p
-        return ""
-
-    ico = find("ass2wiki.ico")
     if os.name == "nt":
         # 让任务栏把自己当成独立程序，否则缩略/按钮上还是 python 的图标
         try:
@@ -1856,13 +2068,14 @@ def set_window_icon(root, tk) -> None:
                 "southpark.wiki.ass2wiki")
         except Exception:
             pass
+    ico = find_asset("ass2wiki.ico")
     if os.name == "nt" and ico:
         try:
             root.iconbitmap(default=ico)
             return
         except Exception:
             pass
-    png = find("ass2wiki.png")
+    png = find_asset("ass2wiki.png")
     if png:
         try:
             img = tk.PhotoImage(file=png)
@@ -1906,18 +2119,26 @@ def run_gui() -> int:
             style.configure("Treeview.Heading", font=("Microsoft YaHei UI", 9, "bold"))
             style.configure("Run.TButton", font=("Microsoft YaHei UI", 10, "bold"))
 
-            self.base = os.path.dirname(os.path.abspath(__file__))
+            self.base = app_dir()
             self.roster = Roster.load()
             self.q: "queue.Queue[dict]" = queue.Queue()
             self.res = None
             self.last_out = ""
             self.last_rep = ""
             self.speakers: dict = {}
+            self.stage_items: List[StageText] = []
+            self.stage_src = ""
+            self.stage_cur = -1
             self._busy = False
             self._build()
             self._autodetect()
+            # 开发/截图用：ASS2WIKI_STAGE=<剧本路径> 预填「舞台文本」页
+            preload = os.environ.get("ASS2WIKI_STAGE", "")
+            if preload and os.path.isfile(preload):
+                self.var_stage_file.set(preload)
+                self._load_stage()
             tab = os.environ.get("ASS2WIKI_TAB", "")
-            if tab.isdigit() and int(tab) < 3:
+            if tab.isdigit() and int(tab) < 4:
                 self.nb.select(int(tab))
 
         # -- 布局 ---------------------------------------------------------
@@ -1926,13 +2147,17 @@ def run_gui() -> int:
             self.nb.pack(fill="both", expand=True, padx=8, pady=(8, 4))
             self.tab_run = ttk.Frame(self.nb, padding=10)
             self.tab_cast = ttk.Frame(self.nb, padding=10)
+            self.tab_stage = ttk.Frame(self.nb, padding=10)
             self.tab_out = ttk.Frame(self.nb, padding=10)
             self.nb.add(self.tab_run, text="  转换  ")
             self.nb.add(self.tab_cast, text="  角色表  ")
+            self.nb.add(self.tab_stage, text="  舞台文本  ")
             self.nb.add(self.tab_out, text="  结果  ")
             self._build_run()
             self._build_cast()
+            self._build_stage()
             self._build_out()
+            self.nb.bind("<<NotebookTabChanged>>", self._on_tab_changed)
 
             bar = ttk.Frame(self.root, padding=(10, 0, 10, 8))
             bar.pack(fill="x")
@@ -2078,9 +2303,234 @@ def run_gui() -> int:
                            ).pack(side="bottom", fill="x", pady=(8, 0))
             box.pack(fill="both", expand=True, pady=8)
 
+        # -- 舞台文本 -----------------------------------------------------
+        def _build_stage(self):
+            top = ttk.Frame(self.tab_stage)
+            top.pack(fill="x")
+            ttk.Label(top, text="剧本文件").pack(side="left")
+            self.var_stage_file = tk.StringVar()
+            ttk.Entry(top, textvariable=self.var_stage_file, width=72).pack(
+                side="left", padx=6, fill="x", expand=True)
+            ttk.Button(top, text="浏览…", width=8,
+                       command=self._browse_stage).pack(side="left")
+            ttk.Button(top, text="读取", width=8,
+                       command=lambda: self._load_stage()).pack(side="left", padx=(6, 0))
+
+            self.var_stage_hint = tk.StringVar(value="还没读取剧本。选一个文件后点「读取」，"
+                                                      "或直接在「转换」页选好剧本再切过来。")
+            ttk.Label(self.tab_stage, textvariable=self.var_stage_hint,
+                      foreground="#555").pack(side="bottom", fill="x", pady=(6, 0))
+
+            f_edit = ttk.LabelFrame(self.tab_stage, text="编辑选中项", padding=8)
+            f_edit.pack(side="bottom", fill="x", pady=(6, 0))
+            self.var_stage_pos = tk.StringVar(value="未选中")
+            ttk.Label(f_edit, textvariable=self.var_stage_pos,
+                      foreground="#444").grid(row=0, column=0, columnspan=5, sticky="w")
+            self.txt_stage = tk.Text(f_edit, height=4, wrap="word", undo=True,
+                                     font=("Microsoft YaHei UI", 9))
+            self.txt_stage.grid(row=1, column=0, columnspan=5, sticky="we", pady=(4, 6))
+            f_edit.columnconfigure(4, weight=1)
+            self.txt_stage.bind("<Control-s>", lambda e: (self._stage_save_row(), "break")[1])
+            self.txt_stage.bind("<Control-Return>", lambda e: (self._stage_save_row(), "break")[1])
+
+            ttk.Button(f_edit, text="保存这条", command=self._stage_save_row
+                       ).grid(row=2, column=0, sticky="w")
+            ttk.Button(f_edit, text="放弃这条的修改", command=self._stage_revert
+                       ).grid(row=2, column=1, sticky="w", padx=6)
+            ttk.Button(f_edit, text="写入文件", command=self._stage_write
+                       ).grid(row=2, column=2, sticky="w", padx=(18, 6))
+            ttk.Button(f_edit, text="另存为…", command=self._stage_save_as
+                       ).grid(row=2, column=3, sticky="w")
+            ttk.Label(f_edit, text="Ctrl+S 保存这条；改动只在内存里，点「写入文件」才落盘",
+                      foreground="#777").grid(row=2, column=4, sticky="e", padx=(12, 0))
+
+            cols = ("line", "kind", "speaker", "text")
+            box = ttk.Frame(self.tab_stage)
+            self.tree_stage = ttk.Treeview(box, columns=cols, show="headings",
+                                           selectmode="browse")
+            for c, t, w, a, st in (("line", "行", 60, "center", False),
+                                   ("kind", "类型", 90, "center", False),
+                                   ("speaker", "讲述人", 130, "w", False),
+                                   ("text", "文本", 640, "w", True)):
+                self.tree_stage.heading(c, text=t, anchor=a)
+                self.tree_stage.column(c, width=w, minwidth=50, anchor=a, stretch=st)
+            self.tree_stage.tag_configure("dirty", background="#E3F3E3")
+            self.tree_stage.bind("<<TreeviewSelect>>", self._on_stage_select)
+            sb = ttk.Scrollbar(box, orient="vertical", command=self.tree_stage.yview)
+            hb = ttk.Scrollbar(box, orient="horizontal", command=self.tree_stage.xview)
+            self.tree_stage.configure(yscrollcommand=sb.set, xscrollcommand=hb.set)
+            sb.pack(side="right", fill="y")
+            hb.pack(side="bottom", fill="x")
+            self.tree_stage.pack(side="left", fill="both", expand=True)
+            box.pack(fill="both", expand=True, pady=8)
+
+        def _browse_stage(self):
+            p = filedialog.askopenfilename(title="选择剧本文件",
+                                           filetypes=[("维基源码", "*.txt *.wiki"),
+                                                      ("所有文件", "*.*")])
+            if p:
+                self.var_stage_file.set(p)
+                self._load_stage()
+
+        def _load_stage(self, auto: bool = False):
+            path = self.var_stage_file.get().strip()
+            if not path:
+                path = self.var_wiki.get().strip()
+            if not path or not os.path.isfile(path):
+                if not auto:
+                    messagebox.showwarning("没有文件", "请先选择剧本文件（.txt / .wiki）。")
+                else:
+                    self.var_stage_hint.set("还没读取剧本。选一个文件后点「读取」。")
+                return
+            dirty = sum(1 for it in self.stage_items if it.changed)
+            if dirty and not auto:
+                if not messagebox.askyesno(
+                        "还有没写入的改动",
+                        "内存里还有 %d 条改动没写进文件，重新读取会丢掉。继续？" % dirty):
+                    return
+            try:
+                text, _ = read_text(path)
+                items = find_stage_texts(text)
+            except Exception as exc:
+                messagebox.showerror("读取失败", "%s: %s" % (type(exc).__name__, exc))
+                return
+            self.stage_src = path
+            self.stage_items = items
+            self.stage_cur = -1
+            self.var_stage_file.set(path)
+            self._refresh_stage()
+            n_scene = sum(1 for it in items if it.kind == "scene")
+            self.var_stage_hint.set(
+                "共 %d 条：场景 %d 条，对白舞台提示 %d 条。选中一行即可在下面改。"
+                % (len(items), n_scene, len(items) - n_scene))
+            self.var_stage_pos.set("未选中")
+
+        def _refresh_stage(self):
+            self.tree_stage.delete(*self.tree_stage.get_children())
+            for i, it in enumerate(self.stage_items):
+                self.tree_stage.insert("", "end", iid=str(i), values=self._stage_row(it),
+                                       tags=("dirty",) if it.changed else ())
+
+        @staticmethod
+        def _stage_row(it: StageText):
+            kind = "场景" if it.kind == "scene" else "对白"
+            return (it.line, kind, it.speaker,
+                    it.text.replace("\n", " ⏎ ").replace("\r", ""))
+
+        def _stage_refresh_row(self, i: int):
+            iid = str(i)
+            if not self.tree_stage.exists(iid):
+                return
+            it = self.stage_items[i]
+            self.tree_stage.item(iid, values=self._stage_row(it),
+                                 tags=("dirty",) if it.changed else ())
+
+        def _stage_commit(self):
+            """把编辑框里的内容收进内存（不落盘）。"""
+            if self.stage_cur < 0 or self.stage_cur >= len(self.stage_items):
+                return
+            it = self.stage_items[self.stage_cur]
+            new = self.txt_stage.get("1.0", "end-1c")
+            if new != it.text:
+                it.text = new
+                self._stage_refresh_row(self.stage_cur)
+
+        def _on_stage_select(self, _evt=None):
+            sel = self.tree_stage.selection()
+            if not sel:
+                return
+            i = int(sel[0])
+            if i == self.stage_cur:
+                return
+            self._stage_commit()                 # 切走之前先收下上一行的改动
+            self.stage_cur = i
+            it = self.stage_items[i]
+            self.txt_stage.delete("1.0", "end")
+            self.txt_stage.insert("1.0", it.text)
+            head = "第 %d 行 · 场景说明" % it.line if it.kind == "scene" \
+                else "第 %d 行 · 对白（%s）" % (it.line, it.speaker)
+            if it.changed:
+                head += " · 已修改"
+            self.var_stage_pos.set(head)
+            self.txt_stage.focus_set()
+
+        def _stage_save_row(self):
+            if self.stage_cur < 0:
+                messagebox.showinfo("先选一行", "在列表里选中要改的那一条。")
+                return
+            if not self.txt_stage.get("1.0", "end-1c").strip():
+                messagebox.showwarning("不能留空", "舞台文本不能是空的；"
+                                                   "不想改就点「放弃这条的修改」。")
+                return
+            self._stage_commit()
+            it = self.stage_items[self.stage_cur]
+            self.var_stage_pos.set("第 %d 行 · %s" % (
+                it.line, "场景说明" if it.kind == "scene" else "对白（%s）" % it.speaker)
+                + (" · 已修改" if it.changed else " · 未改动"))
+            self.var_status.set("已记下这条改动，点「写入文件」保存到磁盘。")
+
+        def _stage_revert(self):
+            if self.stage_cur < 0:
+                return
+            it = self.stage_items[self.stage_cur]
+            it.text = it.orig
+            self.txt_stage.delete("1.0", "end")
+            self.txt_stage.insert("1.0", it.text)
+            self._stage_refresh_row(self.stage_cur)
+            self.var_status.set("已放弃这一条的修改。")
+
+        def _stage_write(self):
+            self._stage_commit()
+            if not self.stage_src:
+                messagebox.showinfo("还没有剧本", "先点「读取」。")
+                return
+            changed = [it for it in self.stage_items if it.changed]
+            if not changed:
+                self.var_status.set("没有改动，什么都没写。")
+                return
+            if not messagebox.askyesno("写入文件",
+                                       "把 %d 条改动写回：\n%s\n\n"
+                                       "（第一次写入会在旁边留一份 .bak）"
+                                       % (len(changed), self.stage_src)):
+                return
+            try:
+                save_stage_texts(self.stage_src, self.stage_items)
+            except Exception as exc:
+                messagebox.showerror("写入失败", "%s: %s" % (type(exc).__name__, exc))
+                return
+            bak = self.stage_src + ".bak"
+            self._load_stage()                    # 重新扫描，行号与内容跟磁盘一致
+            self.var_status.set("已写入 %d 条改动：%s%s" % (
+                len(changed), os.path.basename(self.stage_src),
+                "（备份 %s）" % os.path.basename(bak) if os.path.exists(bak) else ""))
+
+        def _stage_save_as(self):
+            self._stage_commit()
+            if not self.stage_src:
+                messagebox.showinfo("还没有剧本", "先点「读取」。")
+                return
+            p = filedialog.asksaveasfilename(title="另存为", defaultextension=".txt",
+                                             initialfile=os.path.basename(self.stage_src),
+                                             filetypes=[("维基源码", "*.txt *.wiki")])
+            if not p:
+                return
+            try:
+                save_stage_texts(self.stage_src, self.stage_items, target=p, backup=False)
+            except Exception as exc:
+                messagebox.showerror("保存失败", "%s: %s" % (type(exc).__name__, exc))
+                return
+            self.var_stage_file.set(p)
+            self._load_stage()
+            self.var_status.set("已另存为：%s" % p)
+
+        def _on_tab_changed(self, _evt=None):
+            if self.nb.select() != str(self.tab_stage):
+                return
+            if not self.stage_items:                   # 第一次切到「舞台文本」
+                self._load_stage(auto=True)
+
         def _build_out(self):
             box = ttk.Frame(self.tab_out)
-            box.pack(fill="both", expand=True)
             self.txt = tk.Text(box, wrap="word", font=("Microsoft YaHei UI", 9),
                                relief="flat", background="#FAFAFA")
             sb = ttk.Scrollbar(box, command=self.txt.yview)
@@ -2122,6 +2572,8 @@ def run_gui() -> int:
                 self.var_wiki.set(p)
                 self._sync_out()
                 self._load_speakers()
+                if not self.var_stage_file.get().strip():
+                    self.var_stage_file.set(p)
 
         def _browse_out(self):
             p = filedialog.asksaveasfilename(title="输出文件", defaultextension=".txt",
@@ -2411,6 +2863,24 @@ def run_gui() -> int:
                           ch.winfo_y(), ch.winfo_manager())
             print("tree", app.tree.winfo_width(),
                   [(c, app.tree.column(c, "width")) for c in app.tree["columns"]])
+        if selftest == "stage":
+            import tempfile
+            app.var_wiki.set(os.path.join(app.base, "2904", "2904.txt"))
+            app._load_stage()
+            app.root.update()
+            print("舞台条目：", len(app.stage_items))
+            app.tree_stage.selection_set("0")
+            app._on_stage_select()
+            app.root.update()
+            app.txt_stage.delete("1.0", "end")
+            app.txt_stage.insert("1.0", "自检改动 | 带竖线")
+            app._stage_save_row()
+            changed = [it for it in app.stage_items if it.changed]
+            print("改动条数：", len(changed), "| 新文本：", changed[0].text if changed else "")
+            tmp = os.path.join(tempfile.gettempdir(), "stage_selftest.txt")
+            save_stage_texts(app.stage_src, app.stage_items, target=tmp, backup=False)
+            back = find_stage_texts(read_text(tmp)[0])
+            print("写回后重新解析：", len(back), "条 | 第一条 =", back[0].text if back else "")
         if selftest == "run":
             import time
             messagebox.showerror = lambda *a, **k: print("对话框：", a)
@@ -2436,7 +2906,7 @@ def run_gui() -> int:
 
 
 # --------------------------------------------------------------------------
-# 6. 命令行
+# 7. 命令行
 # --------------------------------------------------------------------------
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -2464,6 +2934,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--cjk-space", choices=["comma", "keep", "delete"], default="comma",
                     help="中文字幕内部空格的处理方式（默认逗号，keep 保留原样）")
     ap.add_argument("--dump-units", action="store_true", help="打印清洗后的句对")
+    ap.add_argument("--dump-stage", action="store_true",
+                    help="只列出剧本里的舞台文本（ScriptScene 与对白中的 [舞台提示]）后退出")
     ap.add_argument("--no-en", action="store_true",
                     help="不生成 {{ScriptDialogEN|原文}} 行（只留中文）")
     ap.add_argument("--en-template", default="ScriptDialogEN",
@@ -2496,6 +2968,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.batch:
         return run_batch(args.batch, args.out_dir, opt, args.check)
+
+    if args.dump_stage:                          # 只看舞台文本，不需要译文
+        if not args.wiki:
+            ap.error("--dump-stage 需要同时给 --wiki")
+        text, _ = read_text(args.wiki)
+        items = find_stage_texts(text)
+        print(dump_stage_texts(items))
+        print("\n共 %d 条（场景 %d / 对白提示 %d）"
+              % (len(items), sum(1 for it in items if it.kind == "scene"),
+                 sum(1 for it in items if it.kind == "dialog")))
+        return 0
 
     if not args.wiki or not (args.text or args.ass):
         ap.error("需要 --wiki 加 --text（双语文本）或 --ass（字幕）；"
